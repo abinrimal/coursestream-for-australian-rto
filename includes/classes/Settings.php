@@ -15,6 +15,7 @@ final class Settings
     {
         add_action('admin_init', [self::class, 'register_settings']);
         add_action('admin_menu', [self::class, 'add_admin_menu']);
+        add_filter('submenu_file', [self::class, 'highlight_active_submenu']);
         add_action('admin_notices', [self::class, 'render_configuration_notice']);
         add_action('wp_ajax_csar_api_test_connection', [self::class, 'ajax_test_connection']);
         add_action('wp_ajax_csar_preview_course_ticker', [self::class, 'ajax_preview_course_ticker']);
@@ -178,10 +179,53 @@ final class Settings
             'manage_options',
             'csar-dashboard',
             [self::class, 'render_settings_page'],
-             $icon_svg,
+            $icon_svg,
             26
         );
+
+        add_submenu_page(
+            'csar-dashboard',
+            'General Settings — CourseStream RTO',
+            'General Settings',
+            'manage_options',
+            'csar-dashboard',
+            [self::class, 'render_settings_page']
+        );
+
+        $submenus = [
+            'course_customizations' => 'Course Customizations',
+            'ticker_preview'        => 'Ticker Preview',
+            'courses_grid'          => 'Courses Grid',
+            'course_details'        => 'Course Details',
+            'developer_hub'         => 'Developer Hub',
+        ];
+
+        foreach ($submenus as $tab_slug => $label) {
+            add_submenu_page(
+                'csar-dashboard',
+                $label . ' — CourseStream RTO',
+                $label,
+                'manage_options',
+                'csar-dashboard&tab=' . $tab_slug,
+                [self::class, 'render_settings_page']
+            );
+        }
     }
+
+
+    public static function highlight_active_submenu(?string $submenu_file): ?string
+    {
+        global $plugin_page;
+        if ($plugin_page !== 'csar-dashboard') {
+            return $submenu_file;
+        }
+
+        $raw_tab = filter_input(INPUT_GET, 'tab', FILTER_DEFAULT);
+        $tab     = !empty($raw_tab) ? sanitize_key($raw_tab) : 'general';
+
+        return ($tab === 'general') ? 'csar-dashboard' : 'csar-dashboard&tab=' . $tab;
+    }
+
 
     public static function render_settings_page(): void
     {
