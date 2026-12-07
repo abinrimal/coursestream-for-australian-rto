@@ -311,7 +311,7 @@ final class Settings
                                                 <?php
                                                 wp_dropdown_pages([
                                                     'name'              => esc_attr($prefix . '[page_id]'),
-                                                    'selected'          => $page_id,
+                                                    'selected'          => absint($page_id),
                                                     'show_option_none'  => '— Default Enrolment Link —',
                                                     'option_none_value' => '0',
                                                 ]);
@@ -537,13 +537,72 @@ final class Settings
 }, 10, 3);</pre>
                     </div>
 
-                    <div class="rto-dev-section">
-                        <h3>4. Native WP REST API Endpoints Explorer</h3>
-                        <ul style="list-style-type: disc; padding-left: 20px; font-size: 13px; line-height: 1.8;">
-                            <li>Live Ticker Sessions: <code style="background:#fff; padding:2px 6px; border:1px solid #ddd; border-radius:4px; font-family:monospace;"><?php echo esc_url(site_url('/wp-json/csar/v1/ticker')); ?></code></li>
-                            <li>Full Catalog Dataset Matrix: <code style="background:#fff; padding:2px 6px; border:1px solid #ddd; border-radius:4px; font-family:monospace;"><?php echo esc_url(site_url('/wp-json/csar/v1/courses')); ?></code></li>
+                                        <div class="rto-dev-section">
+                        <h3>4. Building Custom Course Search Forms (PHP Helper Functions)</h3>
+                        <p>Use these global helper functions in your theme template or custom shortcode to build your own search form without exposing API endpoints:</p>
+                        <ul style="list-style-type: disc; padding-left: 20px; font-size: 13px; line-height: 1.8; margin-bottom: 12px;">
+                            <li><code>csar_get_locations()</code> — Returns a sorted, unique array of active campus locations.</li>
+                            <li><code>csar_get_courses(array $args = [])</code> — Returns enriched courses (accepts optional <code>'location'</code> and <code>'search'</code> keys) with <code>detailsUrl</code> automatically resolved from <strong>Course Customizations</strong>.</li>
+                            <li><code>csar_get_location_course_map()</code> — Returns a ready-to-encode <code>location =&gt; courses</code> map for instant browser-side filtering.</li>
                         </ul>
+
+                        <p><strong>Starter Search Form Template (Location &rarr; Course &rarr; Redirect to Details Page):</strong></p>
+                        <pre class="rto-code-block">&lt;?php
+$locations  = function_exists('csar_get_locations') ? csar_get_locations() : [];
+$course_map = function_exists('csar_get_location_course_map') ? csar_get_location_course_map() : ['all' =&gt; []];
+?&gt;
+&lt;form id="custom-rto-search" data-course-map="&lt;?php echo esc_attr(wp_json_encode($course_map)); ?&gt;"&gt;
+    &lt;label for="rto-loc-select"&gt;Location&lt;/label&gt;
+    &lt;select id="rto-loc-select"&gt;
+        &lt;option value="all"&gt;Any Location&lt;/option&gt;
+        &lt;?php foreach ($locations as $loc) : ?&gt;
+            &lt;option value="&lt;?php echo esc_attr($loc); ?&gt;"&gt;&lt;?php echo esc_html($loc); ?&gt;&lt;/option&gt;
+        &lt;?php endforeach; ?&gt;
+    &lt;/select&gt;
+
+    &lt;label for="rto-course-select"&gt;Course&lt;/label&gt;
+    &lt;select id="rto-course-select"&gt;
+        &lt;option value=""&gt;Select Course&lt;/option&gt;
+        &lt;?php foreach ($course_map['all'] as $c) : ?&gt;
+            &lt;option value="&lt;?php echo esc_url($c['detailsUrl']); ?&gt;"&gt;
+                &lt;?php echo esc_html($c['code'] . ' - ' . $c['name']); ?&gt;
+            &lt;/option&gt;
+        &lt;?php endforeach; ?&gt;
+    &lt;/select&gt;
+
+    &lt;button type="submit"&gt;Find Courses&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+document.addEventListener('DOMContentLoaded', function () {
+    const form = document.getElementById('custom-rto-search');
+    if (!form) return;
+
+    const map = JSON.parse(form.dataset.courseMap || '{}');
+    const locSelect = document.getElementById('rto-loc-select');
+    const courseSelect = document.getElementById('rto-course-select');
+
+    locSelect.addEventListener('change', function () {
+        const list = map[this.value] || [];
+        courseSelect.innerHTML = '&lt;option value=""&gt;Select Course&lt;/option&gt;';
+        list.forEach(function (item) {
+            const opt = document.createElement('option');
+            opt.value = item.detailsUrl;
+            opt.textContent = item.code + ' - ' + item.name;
+            courseSelect.appendChild(opt);
+        });
+    });
+
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (courseSelect.value) {
+            window.location.href = courseSelect.value;
+        }
+    });
+});
+&lt;/script&gt;</pre>
                     </div>
+
                 </div>
             <?php endif; ?>
         </div>

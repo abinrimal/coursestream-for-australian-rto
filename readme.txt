@@ -4,7 +4,7 @@ Donate link: https://abinrimal.github.io
 Tags: rto, marquee-ticker, courses-grid, pricing-table, open-api
 Requires at least: 5.6
 Tested up to: 7.1
-Stable tag: 1.0.0
+Stable tag: 1.1.0
 Requires PHP: 8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -83,4 +83,5 @@ add_filter('csar_course_details_output_html', function(string $html, array $flat
 * Added Course Customizations tab for optional category headers, hero images, delivery modes, available spots, class timings, unit summaries, bullet points, notes, and WordPress details page links.
 * Added dynamic scroll speed control and All/Specific course code filtering (`speed` and `codes` attributes) to the Ticker Preview tab and `[csar_course_ticker]` shortcode.
 * Added interactive course selector preview to the Course Details tab and full two-column Course Details card layout (`layout="full"` default, `layout="table"` optional).
+* Added global PHP search helpers (`csar_get_locations()`, `csar_get_courses()`, and `csar_get_location_course_map()`) with a starter search form recipe in the Developer Hub.
 
