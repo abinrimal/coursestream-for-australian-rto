@@ -95,6 +95,7 @@ add_filter('csar_course_details_output_html', function(string $html, array $flat
 * Added global PHP search helpers (`csar_get_locations()`, `csar_get_courses()`, and `csar_get_location_course_map()`) with a starter search form recipe in the Developer Hub.
 
 = 1.1.1 =
+* Added All/Specific course filtering (`codes` attribute) and live shortcode builder to the Courses Grid tab.
 * Fixed equal-height horizontal alignment across Course Catalog Grid cards.
 * Improved mobile responsive layout for the Course Details table and Course Ticker marquee.
 
